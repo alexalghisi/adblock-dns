@@ -4,6 +4,8 @@ A self-hosted, NextDNS-style ad blocker that runs on the **Cloudflare Workers fr
 resolver with a dashboard: blocklists, allowlist, denylist, per-device analytics and query logs. No Raspberry Pi and
 no extra hardware.
 
+**Live:** https://adblock-dns.alexalghisi.workers.dev · Lists: https://alexalghisi.github.io/adblock-dns/
+
 ![Dashboard preview](docs/preview.gif)
 
 | Analytics                                | Mobile                                                            |
