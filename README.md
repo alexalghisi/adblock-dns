@@ -50,10 +50,8 @@ remove them.
 
 ```bash
 npm ci
-npx wrangler kv namespace create STORE      # put the id in wrangler.toml
-npx wrangler d1 create adblock-dns          # put the id in wrangler.toml
+npx wrangler deploy                 # creates the KV namespace and D1 database on first deploy
 npx wrangler secret put ADMIN_PASSWORD
-npx wrangler deploy
 ```
 
 Then open the Worker URL, sign in, and press **Update now** on the Blocklists tab once.
