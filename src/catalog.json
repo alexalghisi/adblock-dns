@@ -1,0 +1,66 @@
+[
+  {
+    "id": "hagezi-pro",
+    "name": "HaGeZi Multi PRO",
+    "description": "Ads, trackers, telemetry, phishing and malware. Recommended.",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro-onlydomains.txt",
+    "format": "domains",
+    "default": true
+  },
+  {
+    "id": "hagezi-light",
+    "name": "HaGeZi Multi LIGHT",
+    "description": "Basic ad and tracker blocking with almost no false positives.",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/light-onlydomains.txt",
+    "format": "domains",
+    "default": false
+  },
+  {
+    "id": "hagezi-tif-mini",
+    "name": "HaGeZi Threat Intelligence (mini)",
+    "description": "Malware, phishing, scam and cryptojacking domains.",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.mini-onlydomains.txt",
+    "format": "domains",
+    "default": true
+  },
+  {
+    "id": "stevenblack",
+    "name": "StevenBlack Unified Hosts",
+    "description": "Classic hosts file merging adware and malware sources.",
+    "source": "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
+    "format": "hosts",
+    "default": false
+  },
+  {
+    "id": "native-lgwebos",
+    "name": "LG webOS TV tracking",
+    "description": "Native telemetry and ads on LG smart TVs.",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.lgwebos-onlydomains.txt",
+    "format": "domains",
+    "default": true
+  },
+  {
+    "id": "native-samsung",
+    "name": "Samsung tracking",
+    "description": "Native telemetry on Samsung phones and TVs.",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.samsung-onlydomains.txt",
+    "format": "domains",
+    "default": false
+  },
+  {
+    "id": "native-apple",
+    "name": "Apple tracking",
+    "description": "Native Apple telemetry.",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.apple-onlydomains.txt",
+    "format": "domains",
+    "default": false
+  },
+  {
+    "id": "native-xiaomi",
+    "name": "Xiaomi tracking",
+    "description": "Native telemetry on Xiaomi devices.",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.xiaomi-onlydomains.txt",
+    "format": "domains",
+    "default": false
+  }
+]
