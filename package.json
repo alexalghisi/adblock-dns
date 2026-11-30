@@ -1,0 +1,33 @@
+{
+  "name": "adblock-dns",
+  "version": "1.0.0",
+  "description": "Self-hosted NextDNS-style ad blocking DNS-over-HTTPS resolver on Cloudflare Workers free plan",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write .",
+    "build:lists": "node scripts/build-lists.mjs dist-lists",
+    "check": "npm run format && npm run lint && npm run typecheck && npm test"
+  },
+  "author": "Alghisi Alessandro Paolo",
+  "license": "MIT",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

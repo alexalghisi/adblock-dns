@@ -1,0 +1,23 @@
+name = "adblock-dns"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+LISTS_BASE_URL = "https://alexalghisi.github.io/adblock-dns/lists"
+
+[[kv_namespaces]]
+binding = "STORE"
+id = "REPLACE_WITH_KV_ID"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "adblock-dns"
+database_id = "REPLACE_WITH_D1_ID"
+
+# Pull fresh blocklists, flush analytics and prune old logs.
+[triggers]
+crons = ["17 4 * * *"]
+
+[observability]
+enabled = true
