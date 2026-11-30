@@ -1,0 +1,55 @@
+name: Blocklists
+
+# Builds the sorted blocklists every day and publishes them on GitHub Pages,
+# where the Worker's daily cron picks them up.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [src/catalog.json, scripts/build-lists.mjs, .github/workflows/lists.yml]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-lists.mjs site/lists
+      - name: Landing page
+        run: |
+          cp docs/preview.gif site/
+          cat > site/index.html <<'HTML'
+          <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Ad Block DNS lists</title>
+          <body style="font:16px system-ui;max-width:720px;margin:40px auto;padding:0 16px">
+          <h1>Ad Block DNS</h1>
+          <p>Prebuilt, sorted blocklists for <a href="https://github.com/alexalghisi/adblock-dns">adblock-dns</a>.
+          Index: <a href="lists/index.json">lists/index.json</a></p>
+          <img src="preview.gif" alt="Dashboard preview" style="max-width:100%;border-radius:12px">
+          HTML
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
