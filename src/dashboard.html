@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Ad Block DNS</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z' fill='%232563eb'/%3E%3Cpath d='m11 16 4 4 7-8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #f6f7fb;
+        --card: #fff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --accent: #2563eb;
+        --accent-soft: #dbeafe;
+        --danger: #dc2626;
+        --danger-soft: #fee2e2;
+        --ok: #16a34a;
+        --ok-soft: #dcfce7;
+        --radius: 14px;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1120;
+          --card: #111827;
+          --text: #e5e7eb;
+          --muted: #94a3b8;
+          --border: #1f2937;
+          --accent: #60a5fa;
+          --accent-soft: #1e3a8a55;
+          --danger: #f87171;
+          --danger-soft: #7f1d1d55;
+          --ok: #4ade80;
+          --ok-soft: #14532d55;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 17px;
+      }
+      .brand svg {
+        width: 26px;
+        height: 26px;
+      }
+      nav {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 12px;
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      nav button {
+        border: 0;
+        background: none;
+        color: var(--muted);
+        padding: 10px 12px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+      }
+      nav button[aria-selected="true"] {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px 20px 60px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 4px;
+      }
+      h3 {
+        font-size: 15px;
+        margin: 18px 0 6px;
+      }
+      p.hint,
+      .muted {
+        color: var(--muted);
+        margin: 0 0 14px;
+      }
+      .grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+      .kpi {
+        font-size: 30px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi small {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      code,
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+      }
+      .copy {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 8px 8px 12px;
+        overflow: hidden;
+      }
+      .copy code {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      button.btn,
+      a.btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 8px 14px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .btn.danger {
+        color: var(--danger);
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      input[type="text"],
+      input[type="password"],
+      input[type="number"],
+      select {
+        font: inherit;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px 12px;
+        width: 100%;
+      }
+      form.inline {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      form.inline input {
+        flex: 1;
+      }
+      ul.rows {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      ul.rows li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 2px;
+        border-top: 1px solid var(--border);
+        min-width: 0;
+      }
+      ul.rows li .grow {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .pill {
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 2px 9px;
+        white-space: nowrap;
+      }
+      .pill.blocked {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+      .pill.allowed {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .pill.neutral {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .switch {
+        position: relative;
+        width: 42px;
+        height: 24px;
+        flex: none;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .switch span {
+        position: absolute;
+        inset: 0;
+        background: var(--border);
+        border-radius: 999px;
+        transition: 0.2s;
+        cursor: pointer;
+      }
+      .switch span::before {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        left: 3px;
+        top: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: 0.2s;
+      }
+      .switch input:checked + span {
+        background: var(--accent);
+      }
+      .switch input:checked + span::before {
+        transform: translateX(18px);
+      }
+      .chart {
+        width: 100%;
+        height: 180px;
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .legend i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        margin-right: 6px;
+      }
+      .bar-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 10px;
+        padding: 6px 0;
+      }
+      .bar-row .track {
+        grid-column: 1 / -1;
+        height: 6px;
+        background: var(--bg);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .bar-row .fill {
+        height: 100%;
+        border-radius: 99px;
+      }
+      .steps {
+        margin: 0;
+        padding-left: 20px;
+      }
+      .steps li {
+        margin: 4px 0;
+      }
+      details {
+        border-top: 1px solid var(--border);
+        padding: 12px 0;
+      }
+      details summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        background: var(--text);
+        color: var(--card);
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        opacity: 0;
+        transition: opacity 0.2s;
+        pointer-events: none;
+      }
+      #toast.show {
+        opacity: 1;
+      }
+      #login {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+      #login .card {
+        width: 100%;
+        max-width: 380px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .row-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .field {
+        margin-bottom: 16px;
+      }
+      .field label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      @media (max-width: 600px) {
+        main {
+          padding: 16px 12px 48px;
+        }
+        .card {
+          padding: 16px;
+        }
+        .kpi {
+          font-size: 24px;
+        }
+        form.inline {
+          flex-wrap: wrap;
+        }
+        form.inline input {
+          flex-basis: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="login" class="hidden">
+      <form class="card" id="login-form">
+        <div class="brand" style="margin-bottom: 14px">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z" fill="var(--accent)" />
+            <path d="m11 16 4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" />
+          </svg>
+          Ad Block DNS
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" autocomplete="current-password" required />
+        </div>
+        <p class="muted" id="login-error" role="alert"></p>
+        <button class="btn primary" style="width: 100%; justify-content: center">Sign in</button>
+      </form>
+    </div>
+
+    <div id="app" class="hidden">
+      <header>
+        <div class="bar">
+          <div class="brand">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z" fill="var(--accent)" />
+              <path d="m11 16 4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" />
+            </svg>
+            Ad Block DNS
+          </div>
+          <span style="flex: 1"></span>
+          <button class="btn" id="logout">Sign out</button>
+        </div>
+        <nav role="tablist">
+          <button role="tab" data-tab="setup">Setup</button>
+          <button role="tab" data-tab="analytics">Analytics</button>
+          <button role="tab" data-tab="logs">Logs</button>
+          <button role="tab" data-tab="denylist">Denylist</button>
+          <button role="tab" data-tab="allowlist">Allowlist</button>
+          <button role="tab" data-tab="blocklists">Blocklists</button>
+          <button role="tab" data-tab="settings">Settings</button>
+        </nav>
+      </header>
+
+      <main>
+        <section data-panel="setup">
+          <div class="card">
+            <h2>Your DNS-over-HTTPS address</h2>
+            <p class="hint">
+              Add a device name after <code>/dns-query/</code> to see it separately in Analytics and Logs.
+            </p>
+            <div class="field">
+              <label for="device-name">Device name</label>
+              <input type="text" id="device-name" value="iphone" maxlength="32" pattern="[a-z0-9-]+" />
+            </div>
+            <div class="copy"><code id="doh-url"></code><button class="btn" data-copy="doh-url">Copy</button></div>
+          </div>
+
+          <div class="card">
+            <h2>Test a domain</h2>
+            <form class="inline" id="test-form">
+              <input type="text" id="test-domain" placeholder="doubleclick.net" required />
+              <button class="btn primary">Check</button>
+            </form>
+            <p id="test-result" class="muted"></p>
+          </div>
+
+          <div class="card">
+            <h2>Set up your devices</h2>
+            <details open>
+              <summary>iPhone, iPad and Mac</summary>
+              <ol class="steps">
+                <li>Open this page in Safari on the device and tap <b>Download profile</b>.</li>
+                <li>Go to <b>Settings → General → VPN &amp; Device Management</b> and install the profile.</li>
+                <li>Works on Wi-Fi and mobile data, in every app.</li>
+              </ol>
+              <p><a class="btn primary" id="profile-link" href="#">Download profile</a></p>
+            </details>
+            <details>
+              <summary>Windows 11</summary>
+              <ol class="steps">
+                <li>
+                  Settings → Network &amp; internet → Wi-Fi (or Ethernet) → Hardware properties → DNS server assignment
+                  → <b>Edit</b>.
+                </li>
+                <li>Choose Manual, turn IPv4 on, Preferred DNS <code>1.1.1.1</code>.</li>
+                <li>DNS over HTTPS: <b>On (manual template)</b> and paste your address above.</li>
+              </ol>
+            </details>
+            <details>
+              <summary>Chrome, Edge, Brave (any OS, including Android)</summary>
+              <ol class="steps">
+                <li>Settings → Privacy and security → Security → <b>Use secure DNS</b>.</li>
+                <li>Select <b>Custom</b> (Add custom DNS service provider) and paste your address.</li>
+              </ol>
+            </details>
+            <details>
+              <summary>Firefox</summary>
+              <ol class="steps">
+                <li>Settings → Privacy &amp; Security → DNS over HTTPS → <b>Max Protection</b>.</li>
+                <li>Choose <b>Custom</b> and paste your address.</li>
+              </ol>
+            </details>
+            <details>
+              <summary>Router, Smart TV, Android Private DNS</summary>
+              <p class="muted">
+                These only accept plain DNS (an IP address) or DNS-over-TLS, which a Cloudflare Worker cannot serve. Use
+                a public filtering DNS on the router for them (for example AdGuard DNS
+                <code>94.140.14.14</code> / <code>94.140.15.15</code>).
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <section data-panel="analytics" class="hidden">
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+              <h2>Analytics</h2>
+              <select id="range" style="width: auto">
+                <option value="24">Last 24 hours</option>
+                <option value="168">Last 7 days</option>
+                <option value="720">Last 30 days</option>
+              </select>
+            </div>
+            <p class="hint" id="analytics-note"></p>
+            <div class="grid" style="margin-bottom: 10px">
+              <div class="kpi" id="kpi-total">–<small>Queries</small></div>
+              <div class="kpi" id="kpi-blocked" style="color: var(--danger)">–<small>Blocked</small></div>
+              <div class="kpi" id="kpi-ratio">–<small>Blocked share</small></div>
+            </div>
+            <svg class="chart" id="chart" preserveAspectRatio="none" role="img" aria-label="Queries over time"></svg>
+            <div class="legend">
+              <span><i style="background: var(--accent)"></i>Allowed</span>
+              <span><i style="background: var(--danger)"></i>Blocked</span>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="card">
+              <h2>Top blocked</h2>
+              <div id="top-blocked"></div>
+            </div>
+            <div class="card">
+              <h2>Top allowed</h2>
+              <div id="top-allowed"></div>
+            </div>
+            <div class="card">
+              <h2>Devices</h2>
+              <div id="devices"></div>
+            </div>
+          </div>
+        </section>
+
+        <section data-panel="logs" class="hidden">
+          <div class="card">
+            <h2>Logs</h2>
+            <p class="hint">Aggregated per hour. Tap a domain to block or allow it.</p>
+            <form class="inline" id="logs-form">
+              <input type="text" id="logs-q" placeholder="Search domains" />
+              <select id="logs-status" style="width: auto">
+                <option value="">All</option>
+                <option value="blocked">Blocked</option>
+                <option value="allowed">Allowed</option>
+              </select>
+              <button class="btn">Refresh</button>
+            </form>
+            <ul class="rows" id="logs"></ul>
+          </div>
+        </section>
+
+        <section data-panel="denylist" class="hidden">
+          <div class="card">
+            <h2>Denylist</h2>
+            <p class="hint">Always blocked, including every subdomain.</p>
+            <form class="inline" data-add="deny">
+              <input type="text" placeholder="ads.example.com" required />
+              <button class="btn primary">Add</button>
+            </form>
+            <ul class="rows" data-list="deny"></ul>
+          </div>
+        </section>
+
+        <section data-panel="allowlist" class="hidden">
+          <div class="card">
+            <h2>Allowlist</h2>
+            <p class="hint">Never blocked, even if a blocklist contains it.</p>
+            <form class="inline" data-add="allow">
+              <input type="text" placeholder="example.com" required />
+              <button class="btn primary">Add</button>
+            </form>
+            <ul class="rows" data-list="allow"></ul>
+          </div>
+        </section>
+
+        <section data-panel="blocklists" class="hidden">
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+              <h2>Blocklists</h2>
+              <button class="btn" id="refresh-lists">Update now</button>
+            </div>
+            <p class="hint">Lists update automatically every day.</p>
+            <ul class="rows" id="lists"></ul>
+          </div>
+        </section>
+
+        <section data-panel="settings" class="hidden">
+          <form class="card" id="settings-form">
+            <h2>Settings</h2>
+            <div class="field">
+              <label for="blockMode">Blocked queries answer with</label>
+              <select id="blockMode">
+                <option value="null-ip">0.0.0.0 / :: (recommended)</option>
+                <option value="nxdomain">NXDOMAIN</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="upstream">Upstream resolver</label>
+              <select id="upstream">
+                <option value="cloudflare">Cloudflare 1.1.1.1</option>
+                <option value="google">Google 8.8.8.8</option>
+                <option value="quad9">Quad9</option>
+                <option value="adguard">AdGuard (unfiltered)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="retentionDays">Keep logs for (days)</label>
+              <input type="number" id="retentionDays" min="1" max="30" />
+            </div>
+            <div class="field" style="display: flex; align-items: center; gap: 12px">
+              <label class="switch"><input type="checkbox" id="logAllowed" /><span></span></label>
+              <span>Log allowed queries too (not only blocked ones)</span>
+            </div>
+            <button class="btn primary">Save</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" role="status"></div>
+
+    <script>
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+      let settings = null;
+
+      function toast(message) {
+        const el = $("#toast");
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      async function api(path, options = {}) {
+        const response = await fetch(path, {
+          ...options,
+          headers: { "content-type": "application/json", ...(options.headers || {}) },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 401 && path !== "/api/login") {
+          showLogin();
+          throw new Error("Not signed in");
+        }
+        if (!response.ok) throw new Error(data.error || "Request failed");
+        return data;
+      }
+
+      const fmt = (n) => new Intl.NumberFormat().format(n || 0);
+      const ago = (ms) => {
+        const s = Math.max(0, (Date.now() - ms) / 1000);
+        if (s < 60) return "just now";
+        if (s < 3600) return Math.floor(s / 60) + " min ago";
+        if (s < 86400) return Math.floor(s / 3600) + " h ago";
+        return Math.floor(s / 86400) + " d ago";
+      };
+
+      function el(tag, attrs = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === "class") node.className = v;
+          else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+          else node.setAttribute(k, v);
+        }
+        node.append(...children.filter((c) => c != null));
+        return node;
+      }
+
+      function showLogin() {
+        $("#app").classList.add("hidden");
+        $("#login").classList.remove("hidden");
+        $("#password").focus();
+      }
+
+      async function showApp() {
+        $("#login").classList.add("hidden");
+        $("#app").classList.remove("hidden");
+        settings = await api("/api/settings");
+        selectTab(location.hash.slice(1) || "setup");
+      }
+
+      const loaders = {
+        setup: renderSetup,
+        analytics: loadAnalytics,
+        logs: loadLogs,
+        denylist: () => renderDomainList("deny"),
+        allowlist: () => renderDomainList("allow"),
+        blocklists: loadLists,
+        settings: renderSettings,
+      };
+
+      function selectTab(name) {
+        if (!loaders[name]) name = "setup";
+        $$("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+        $$("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== name));
+        history.replaceState(null, "", "#" + name);
+        loaders[name]().catch((e) => toast(e.message));
+      }
+
+      async function renderSetup() {
+        const device = ($("#device-name").value || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+        $("#doh-url").textContent = location.origin + "/dns-query" + (device ? "/" + device : "");
+        $("#profile-link").href = "/apple.mobileconfig?device=" + encodeURIComponent(device || "iphone");
+      }
+
+      async function loadAnalytics() {
+        const hours = Number($("#range").value);
+        let data;
+        try {
+          data = await api("/api/stats?hours=" + hours);
+          $("#analytics-note").textContent = "";
+        } catch (e) {
+          $("#analytics-note").textContent = e.message;
+          return;
+        }
+        const total = data.series.reduce((n, r) => n + r.total, 0);
+        const blocked = data.series.reduce((n, r) => n + r.blocked, 0);
+        $("#kpi-total").firstChild.textContent = fmt(total);
+        $("#kpi-blocked").firstChild.textContent = fmt(blocked);
+        $("#kpi-ratio").firstChild.textContent = total ? ((blocked / total) * 100).toFixed(1) + "%" : "–";
+        drawChart(data.series, hours);
+        renderBars($("#top-blocked"), data.topBlocked, "var(--danger)", "domain", "hits");
+        renderBars($("#top-allowed"), data.topAllowed, "var(--accent)", "domain", "hits");
+        renderBars($("#devices"), data.devices, "var(--ok)", "device", "total");
+      }
+
+      function drawChart(series, hours) {
+        const svg = $("#chart");
+        const nowHour = Math.floor(Date.now() / 3600000);
+        const bucket = hours > 48 ? 24 : 1;
+        const buckets = Math.ceil(hours / bucket);
+        const values = Array.from({ length: buckets }, () => ({ total: 0, blocked: 0 }));
+        for (const r of series) {
+          const index = buckets - 1 - Math.floor((nowHour - r.hour) / bucket);
+          if (index >= 0 && index < buckets) {
+            values[index].total += r.total;
+            values[index].blocked += r.blocked;
+          }
+        }
+        const max = Math.max(1, ...values.map((v) => v.total));
+        const w = 100 / buckets;
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.replaceChildren();
+        values.forEach((v, i) => {
+          const h = (v.total / max) * 96;
+          const hb = (v.blocked / max) * 96;
+          const x = i * w + w * 0.15;
+          const rect = (y, height, fill) => {
+            const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            Object.entries({ x, y, width: w * 0.7, height, fill, rx: 0.4 }).forEach(([k, val]) =>
+              r.setAttribute(k, val),
+            );
+            return r;
+          };
+          svg.append(rect(100 - h, h - hb, "var(--accent)"), rect(100 - hb, hb, "var(--danger)"));
+        });
+      }
+
+      function renderBars(container, rows, color, labelKey, valueKey) {
+        container.replaceChildren();
+        if (!rows.length) return container.append(el("p", { class: "muted" }, "No data yet."));
+        const max = rows[0][valueKey] || 1;
+        for (const row of rows) {
+          const fill = el("div", { class: "fill" });
+          fill.style.width = (row[valueKey] / max) * 100 + "%";
+          fill.style.background = color;
+          container.append(
+            el(
+              "div",
+              { class: "bar-row" },
+              el("span", { class: "mono", style: "overflow:hidden;text-overflow:ellipsis" }, row[labelKey]),
+              el("span", { class: "muted" }, fmt(row[valueKey])),
+              el("div", { class: "track" }, fill),
+            ),
+          );
+        }
+      }
+
+      async function loadLogs() {
+        const params = new URLSearchParams({ q: $("#logs-q").value, status: $("#logs-status").value, limit: "200" });
+        const list = $("#logs");
+        let rows;
+        try {
+          rows = await api("/api/logs?" + params);
+        } catch (e) {
+          list.replaceChildren(el("li", { class: "muted" }, e.message));
+          return;
+        }
+        list.replaceChildren();
+        if (!rows.length) list.append(el("li", { class: "muted" }, "No queries logged yet."));
+        for (const row of rows) {
+          const blocked = row.blocked === 1;
+          const action = blocked
+            ? el("button", { class: "btn", onclick: () => addDomain("allow", row.domain) }, "Allow")
+            : el("button", { class: "btn danger", onclick: () => addDomain("deny", row.domain) }, "Block");
+          list.append(
+            el(
+              "li",
+              {},
+              el("span", { class: "pill " + (blocked ? "blocked" : "allowed") }, blocked ? "Blocked" : "Allowed"),
+              el(
+                "span",
+                { class: "grow" },
+                el("span", { class: "mono" }, row.domain),
+                el("br"),
+                el(
+                  "small",
+                  { class: "muted" },
+                  [row.device, row.reason, fmt(row.hits) + "×", ago(row.last_seen)].filter(Boolean).join(" · "),
+                ),
+              ),
+              action,
+            ),
+          );
+        }
+      }
+
+      async function saveSettings(patch, message) {
+        settings = await api("/api/settings", { method: "PUT", body: JSON.stringify(patch) });
+        if (message) toast(message);
+        return settings;
+      }
+
+      async function addDomain(kind, domain) {
+        const listName = kind === "deny" ? "deny" : "allow";
+        const other = kind === "deny" ? "allow" : "deny";
+        await saveSettings(
+          {
+            [listName]: [...settings[listName], domain],
+            [other]: settings[other].filter((d) => d !== domain),
+          },
+          (kind === "deny" ? "Blocked " : "Allowed ") + domain,
+        );
+      }
+
+      async function renderDomainList(kind) {
+        const list = $(`[data-list="${kind}"]`);
+        list.replaceChildren();
+        if (!settings[kind].length) list.append(el("li", { class: "muted" }, "Empty."));
+        for (const domain of settings[kind]) {
+          list.append(
+            el(
+              "li",
+              {},
+              el("span", { class: "grow mono" }, domain),
+              el(
+                "button",
+                {
+                  class: "btn danger",
+                  onclick: async () => {
+                    await saveSettings({ [kind]: settings[kind].filter((d) => d !== domain) }, "Removed " + domain);
+                    renderDomainList(kind);
+                  },
+                },
+                "Remove",
+              ),
+            ),
+          );
+        }
+      }
+
+      async function loadLists() {
+        const lists = await api("/api/lists");
+        const container = $("#lists");
+        container.replaceChildren();
+        for (const list of lists) {
+          const input = el("input", { type: "checkbox" });
+          input.checked = settings.lists.includes(list.id);
+          input.addEventListener("change", async () => {
+            const next = input.checked ? [...settings.lists, list.id] : settings.lists.filter((id) => id !== list.id);
+            await saveSettings({ lists: next }, input.checked ? "Enabled " + list.name : "Disabled " + list.name);
+          });
+          const meta = list.meta
+            ? fmt(list.meta.count) + " domains · updated " + ago(Date.parse(list.meta.updatedAt))
+            : "Not downloaded yet";
+          container.append(
+            el(
+              "li",
+              {},
+              el(
+                "span",
+                { class: "grow", style: "white-space:normal" },
+                el("b", {}, list.name),
+                el("br"),
+                el("small", { class: "muted" }, list.description + " · " + meta),
+              ),
+              el("label", { class: "switch" }, input, el("span")),
+            ),
+          );
+        }
+      }
+
+      function renderSettings() {
+        $("#blockMode").value = settings.blockMode;
+        $("#upstream").value = settings.upstream;
+        $("#retentionDays").value = settings.retentionDays;
+        $("#logAllowed").checked = settings.logAllowed;
+        return Promise.resolve();
+      }
+
+      $$("nav button").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+      $("#device-name").addEventListener("input", renderSetup);
+      $("#range").addEventListener("change", () => loadAnalytics());
+      $$("[data-copy]").forEach((b) =>
+        b.addEventListener("click", async () => {
+          await navigator.clipboard.writeText($("#" + b.dataset.copy).textContent);
+          toast("Copied");
+        }),
+      );
+
+      $("#login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("#login-error").textContent = "";
+        try {
+          await api("/api/login", { method: "POST", body: JSON.stringify({ password: $("#password").value }) });
+          await showApp();
+        } catch (err) {
+          $("#login-error").textContent = err.message;
+        }
+      });
+      $("#logout").addEventListener("click", async () => {
+        await api("/api/logout", { method: "POST" });
+        showLogin();
+      });
+
+      $("#test-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const out = $("#test-result");
+        try {
+          const r = await api("/api/test?domain=" + encodeURIComponent($("#test-domain").value));
+          out.replaceChildren(
+            el("span", { class: "pill " + (r.blocked ? "blocked" : "allowed") }, r.blocked ? "Blocked" : "Allowed"),
+            " ",
+            r.reason ? `${r.domain} — ${r.reason}${r.list ? " (" + r.list + ")" : ""}, rule ${r.rule}` : r.domain,
+          );
+        } catch (err) {
+          out.textContent = err.message;
+        }
+      });
+
+      $("#logs-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        loadLogs();
+      });
+
+      $$("form[data-add]").forEach((form) =>
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const kind = form.dataset.add;
+          const input = $("input", form);
+          const before = settings[kind].length;
+          try {
+            await addDomain(kind, input.value);
+            if (settings[kind].length === before) toast("Invalid or duplicate domain");
+            input.value = "";
+            renderDomainList(kind);
+          } catch (err) {
+            toast(err.message);
+          }
+        }),
+      );
+
+      $("#refresh-lists").addEventListener("click", async (e) => {
+        const button = e.currentTarget;
+        button.disabled = true;
+        try {
+          const r = await api("/api/lists/refresh", { method: "POST" });
+          toast(
+            `Updated ${r.updated.length}, unchanged ${r.unchanged.length}` +
+              (r.failed.length ? `, failed ${r.failed.length}` : ""),
+          );
+          await loadLists();
+        } catch (err) {
+          toast(err.message);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $("#settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await saveSettings(
+          {
+            blockMode: $("#blockMode").value,
+            upstream: $("#upstream").value,
+            retentionDays: Number($("#retentionDays").value),
+            logAllowed: $("#logAllowed").checked,
+          },
+          "Saved",
+        );
+      });
+
+      api("/api/session").then(showApp, () => {});
+    </script>
+  </body>
+</html>
